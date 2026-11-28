@@ -1,0 +1,35 @@
+:root {
+  --gruen: #2f5d3a;
+  --hell: #f4f1e8;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, sans-serif;
+  background: var(--hell);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: var(--gruen);
+  color: #fff;
+  padding: 10px 16px;
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+#map {
+  flex: 1;
+  min-height: 0;
+}

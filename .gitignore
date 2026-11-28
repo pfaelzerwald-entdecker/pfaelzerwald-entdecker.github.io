@@ -1,0 +1,15 @@
+# Echte Touren und Backups NIE ins Repo (beginnen an der Haustür)
+*.gpx
+*.fit
+*.tcx
+*.kml
+*.kmz
+*backup*.json
+backups/
+export_*/
+
+# Lokales / Editor
+.claude/
+.DS_Store
+Thumbs.db
+*.log
