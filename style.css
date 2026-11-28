@@ -33,3 +33,13 @@ body {
   flex: 1;
   min-height: 0;
 }
+
+/* Nebel über der Karte, unter den Bedienelementen (Zoom, Quellenangabe) */
+.fog-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 450;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}

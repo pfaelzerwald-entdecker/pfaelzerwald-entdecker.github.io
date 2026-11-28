@@ -19,3 +19,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 L.control.scale({ imperial: false }).addTo(map);
+
+// Nebel + erfundene Test-Strecke
+const fog = createFog(map, { radiusM: 75 });
+fog.addStrecke(TEST_STRECKE);
