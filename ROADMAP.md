@@ -10,7 +10,7 @@ Backup, Live-Standort. Das ist nur das Fundament.
 - **Kein automatischer Import** aus Zepp/Strava (bräuchte Server bzw. kostenpflichtige API).
 - Fremde Dienste nur nach Prüfung von Lizenz und Nutzungsregeln.
 
-## Paket A – Richtige Wanderkarte (Vorschlag: als Nächstes)
+## Paket A – Richtige Wanderkarte ✅ (28.11.2026)
 1. Topo-Karte mit Höhenlinien und Schummerung (z. B. OpenTopoMap), umschaltbar zur OSM-Karte.
 2. Markierte Wanderwege als Ebene (Pfälzerwald-Markierungen, Prädikatswege; z. B. Waymarked Trails).
 3. Orte zum Antippen: Burgen, Gipfel, PWV-Hütten (mit Öffnungszeiten aus OSM), Aussichtspunkte,

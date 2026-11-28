@@ -25,12 +25,54 @@ map.on('moveend', () => {
   try { localStorage.setItem(ANSICHT_KEY, JSON.stringify({ lat: c.lat, lng: c.lng, z: map.getZoom() })); } catch (e) { /* egal */ }
 });
 
-// OSM-Standardkacheln – nur normales Anschauen, kein Vorab-Laden
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>',
-}).addTo(map);
+// ---------- Kartenebenen ----------
+// Alle Kacheln nur normal beim Anschauen laden – kein Vorab-Laden / Massen-Download.
+const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>';
+const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>';
+
+const basisKarten = {
+  'Topo-Karte': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    subdomains: 'abc',
+    maxNativeZoom: 17,
+    maxZoom: 18,
+    attribution: `Kartendaten: ${OSM_ATTR}, SRTM | Kartendarstellung: © <a href="https://opentopomap.org">OpenTopoMap</a> (${CC_BY_SA})`,
+  }),
+  'OSM-Karte': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: OSM_ATTR,
+  }),
+};
+
+// Markierte Wanderwege über dem Nebel, damit man sieht, wohin Wege führen
+map.createPane('wanderwege');
+map.getPane('wanderwege').style.zIndex = 360;
+map.getPane('wanderwege').style.pointerEvents = 'none';
+const wanderwege = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {
+  pane: 'wanderwege',
+  maxZoom: 18,
+  opacity: 0.75,
+  attribution: `Wanderwege: © <a href="https://hiking.waymarkedtrails.org">waymarkedtrails.org</a> (${CC_BY_SA})`,
+});
+
+const EBENEN_KEY = 'pwe-ebenen';
+let ebenenWahl = { basis: 'Topo-Karte', wanderwege: true };
+try { Object.assign(ebenenWahl, JSON.parse(localStorage.getItem(EBENEN_KEY)) || {}); } catch (e) { /* egal */ }
+function ebenenMerken() {
+  try { localStorage.setItem(EBENEN_KEY, JSON.stringify(ebenenWahl)); } catch (e) { /* egal */ }
+}
+(basisKarten[ebenenWahl.basis] || basisKarten['Topo-Karte']).addTo(map);
+if (ebenenWahl.wanderwege) wanderwege.addTo(map);
+
+const ebenenSchalter = L.control.layers(basisKarten, { 'Markierte Wanderwege': wanderwege }, { position: 'topright' }).addTo(map);
+map.on('baselayerchange', e => { ebenenWahl.basis = e.name; ebenenMerken(); });
+map.on('overlayadd overlayremove', e => {
+  if (e.layer === wanderwege) { ebenenWahl.wanderwege = e.type === 'overlayadd'; ebenenMerken(); }
+});
+
 L.control.scale({ imperial: false }).addTo(map);
+map.attributionControl.setPrefix(false);
+
+createOrte(map, ebenenSchalter);
 
 // Breite des aufgedeckten Streifens je Wegseite (Meter), im Browser gemerkt
 const RADIUS_KEY = 'pwe-radius';

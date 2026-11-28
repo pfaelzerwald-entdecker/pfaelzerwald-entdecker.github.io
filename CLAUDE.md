@@ -54,7 +54,13 @@ Ziel: Motivation, mehr Sport zu machen und möglichst viel Pfälzerwald zu erkun
 ## Stand
 
 Plan für Version 1: siehe `PLAN-V1.md`. V1 Schritte 1–7 gebaut, dazu Statistik-Seite
-und einstellbare Nebelbreite (Standard 30 m je Wegseite).
+und einstellbare Nebelbreite (Standard 30 m je Wegseite). Weitere Pakete: `ROADMAP.md`
+(A Wanderkarte ✅: Topo-Karte, Waymarked-Trails-Wanderwege, Orte aus OSM, Kompass).
+
+- Kartendienste (Lizenz geprüft 28.11.2026): OpenTopoMap (CC-BY-SA, keine Massendownloads),
+  Waymarked Trails Overlay (CC-BY-SA 3.0 DE, moderate Zugriffe, Referer nicht unterdrücken).
+- Orte: `data/orte.json` (ODbL), einmalig per Overpass erzeugt, siehe `data/README.md`.
+  Overpass nie zur Laufzeit der App abfragen.
 
 - Repo (öffentlich): https://github.com/pfaelzerwald-entdecker/pfaelzerwald-entdecker.github.io
   (eigene Organisation, damit die Adresse neutral ist)

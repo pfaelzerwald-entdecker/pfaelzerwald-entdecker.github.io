@@ -9,6 +9,32 @@ function createStandort(map, melden) {
   const kreis = L.circle([0, 0], { radius: 1, weight: 1, color: '#1a73e8', fillColor: '#1a73e8', fillOpacity: 0.12, interactive: false });
   const punkt = L.circleMarker([0, 0], { radius: 8, weight: 3, color: '#fff', fillColor: '#1a73e8', fillOpacity: 1, interactive: false });
 
+  // Blickrichtung (Kompass): Kegel unter dem Punkt, nur wenn das Handy Richtungsdaten liefert
+  const kegel = L.marker([0, 0], {
+    icon: L.divIcon({
+      className: 'blick-kegel',
+      html: '<svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true"><path d="M30 30 L14 3 A32 32 0 0 1 46 3 Z" fill="#1a73e8" fill-opacity="0.35" stroke="#1a73e8" stroke-opacity="0.6" stroke-width="1"/></svg>',
+      iconSize: [60, 60],
+      iconAnchor: [30, 30],
+    }),
+    interactive: false,
+    keyboard: false,
+  });
+  let richtungBekannt = false;
+
+  function richtung(e) {
+    let grad = null;
+    if (typeof e.webkitCompassHeading === 'number') grad = e.webkitCompassHeading;
+    else if ((e.absolute || e.type === 'deviceorientationabsolute') && typeof e.alpha === 'number') grad = 360 - e.alpha;
+    if (grad == null || !map.hasLayer(punkt)) return;
+    const bildschirm = (screen.orientation && screen.orientation.angle) || 0;
+    grad = (grad + bildschirm + 360) % 360;
+    if (!richtungBekannt) { richtungBekannt = true; kegel.setLatLng(punkt.getLatLng()).addTo(map); }
+    const el = kegel.getElement();
+    if (el) el.querySelector('svg').style.transform = `rotate(${grad}deg)`;
+  }
+  const RICHTUNG_EVENT = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+
   const Knopf = L.Control.extend({
     options: { position: 'topleft' },
     onAdd() {
@@ -35,6 +61,7 @@ function createStandort(map, melden) {
     const ll = [pos.coords.latitude, pos.coords.longitude];
     kreis.setLatLng(ll).setRadius(pos.coords.accuracy || 1);
     punkt.setLatLng(ll);
+    if (richtungBekannt) kegel.setLatLng(ll);
     if (!map.hasLayer(kreis)) { kreis.addTo(map); punkt.addTo(map); }
     if (erstePosition) {
       erstePosition = false;
@@ -62,6 +89,7 @@ function createStandort(map, melden) {
     watchId = navigator.geolocation.watchPosition(position, fehler, {
       enableHighAccuracy: true, maximumAge: 5000, timeout: 20000,
     });
+    window.addEventListener(RICHTUNG_EVENT, richtung);
   }
 
   function stoppen() {
@@ -70,6 +98,9 @@ function createStandort(map, melden) {
     folgen = false;
     map.removeLayer(kreis);
     map.removeLayer(punkt);
+    window.removeEventListener(RICHTUNG_EVENT, richtung);
+    map.removeLayer(kegel);
+    richtungBekannt = false;
     zustand('aus');
   }
 

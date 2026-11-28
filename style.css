@@ -358,3 +358,78 @@ body {
 
 .standort-knopf[data-zustand="an"] { color: #1a73e8; }
 .standort-knopf[data-zustand="folgen"] { color: #fff; background: #1a73e8; border-color: #1a73e8; }
+
+/* ---------- Orte ---------- */
+.ort-icon span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  line-height: 1;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.ort-popup {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.ort-popup strong {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.ort-oh {
+  white-space: pre-line;
+  margin-top: 4px;
+}
+
+.ort-klein {
+  font-size: 0.75rem;
+  color: #777;
+}
+
+.ort-links {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* Ebenen-Umschalter: auf dem Handy gut antippbar */
+.leaflet-control-layers-toggle {
+  width: 44px;
+  height: 44px;
+}
+
+.leaflet-control-layers-expanded {
+  max-height: 60vh;
+  overflow-y: auto;
+  font-size: 0.95rem;
+}
+
+.leaflet-control-layers label {
+  padding: 3px 0;
+}
+
+/* ---------- Blickrichtung ---------- */
+.blick-kegel {
+  pointer-events: none;
+}
+
+.blick-kegel svg {
+  transform-origin: 50% 50%;
+  transition: transform 0.2s linear;
+}
+
+/* Quellenangabe kompakt, aber immer sichtbar */
+.leaflet-control-attribution {
+  font-size: 10px;
+  line-height: 1.3;
+  max-width: calc(100vw - 90px);
+}
