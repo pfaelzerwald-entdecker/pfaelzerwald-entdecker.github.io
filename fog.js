@@ -14,9 +14,13 @@ function createFog(map, opts = {}) {
   let radiusM = opts.radiusM ?? 30;
   const strecken = []; // Liste von Arrays aus [lat, lon]
 
+  // Eigene Kartenebene über den Kacheln (200), unter Markierungen/Standort (400+)
+  const pane = map.createPane('nebel');
+  pane.style.zIndex = 350;
+  pane.style.pointerEvents = 'none';
   const canvas = document.createElement('canvas');
   canvas.className = 'fog-canvas';
-  map.getContainer().appendChild(canvas);
+  pane.appendChild(canvas);
   const ctx = canvas.getContext('2d');
 
   function meterZuPixel(m) {
@@ -43,6 +47,8 @@ function createFog(map, opts = {}) {
       canvas.style.width = size.x + 'px';
       canvas.style.height = size.y + 'px';
     }
+    // Die Ebene wandert beim Verschieben mit – Canvas an die Bildschirmecke zurücksetzen
+    L.DomUtil.setPosition(canvas, map.containerPointToLayerPoint([0, 0]));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, size.x, size.y);
 

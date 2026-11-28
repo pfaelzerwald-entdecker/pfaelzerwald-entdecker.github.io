@@ -4,12 +4,26 @@
 // Grober Rahmen um den Pfälzerwald (mit etwas Rand)
 const PFAELZERWALD = L.latLngBounds([48.95, 7.35], [49.65, 8.25]);
 
+// Keine harte Kartengrenze: die ließ auf hohen Handy-Bildschirmen die Karte
+// immer in die Mitte zurückspringen.
 const map = L.map('map', {
-  maxBounds: PFAELZERWALD.pad(0.3),
-  minZoom: 9,
+  minZoom: 7,
   maxZoom: 18,
 });
-map.fitBounds(PFAELZERWALD);
+
+// Letzte Ansicht merken, sonst Pfälzerwald zeigen
+const ANSICHT_KEY = 'pwe-ansicht';
+try {
+  const a = JSON.parse(localStorage.getItem(ANSICHT_KEY));
+  if (a && Number.isFinite(a.lat) && Number.isFinite(a.lng) && Number.isFinite(a.z)) map.setView([a.lat, a.lng], a.z);
+  else map.fitBounds(PFAELZERWALD);
+} catch (e) {
+  map.fitBounds(PFAELZERWALD);
+}
+map.on('moveend', () => {
+  const c = map.getCenter();
+  try { localStorage.setItem(ANSICHT_KEY, JSON.stringify({ lat: c.lat, lng: c.lng, z: map.getZoom() })); } catch (e) { /* egal */ }
+});
 
 // OSM-Standardkacheln – nur normales Anschauen, kein Vorab-Laden
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -45,6 +59,8 @@ const el = {
   radius: document.getElementById('radius'),
   radiusWert: document.getElementById('radius-wert'),
 };
+
+createStandort(map, melden);
 
 el.radius.value = radiusLaden();
 el.radiusWert.textContent = el.radius.value + ' m';

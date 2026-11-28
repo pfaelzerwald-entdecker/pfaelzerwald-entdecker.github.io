@@ -39,7 +39,7 @@ body {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 450;
+  z-index: auto;
   pointer-events: none;
   transition: opacity 0.15s;
 }
@@ -340,3 +340,21 @@ body {
 .backup .aktionen {
   flex-wrap: wrap;
 }
+
+/* ---------- Standort-Knopf ---------- */
+.standort-knopf {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  color: #555;
+  cursor: pointer;
+  padding: 0;
+}
+
+.standort-knopf[data-zustand="an"] { color: #1a73e8; }
+.standort-knopf[data-zustand="folgen"] { color: #fff; background: #1a73e8; border-color: #1a73e8; }
