@@ -69,7 +69,11 @@ function createStandort(map, melden) {
     } else if (folgen) {
       map.panTo(ll, { animate: true });
     }
+    for (const fn of beobachter) {
+      try { fn(L.latLng(ll), pos.coords.accuracy); } catch (e) { console.warn(e); }
+    }
   }
+  const beobachter = [];
 
   function fehler(err) {
     const texte = {
@@ -118,4 +122,12 @@ function createStandort(map, melden) {
   map.on('dragstart', () => {
     if (folgen) { folgen = false; zustand('an'); }
   });
+
+  // Schnittstelle für andere Teile (z. B. Navigation)
+  return {
+    istAn: () => watchId != null,
+    starten: () => { if (watchId == null) starten(); },
+    position: () => (map.hasLayer(punkt) ? punkt.getLatLng() : null),
+    beiPosition(fn) { beobachter.push(fn); },
+  };
 }

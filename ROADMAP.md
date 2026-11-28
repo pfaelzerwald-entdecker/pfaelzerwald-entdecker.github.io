@@ -17,7 +17,11 @@ Backup, Live-Standort. Das ist nur das Fundament.
    Quellen, Parkplätze. Einmal aus OSM gezogen und in der App mitgeliefert.
 4. Kompass / Blickrichtung am Standort-Punkt.
 
-## Paket B – Planen und Navigieren
+## Paket B – Planen und Navigieren ✅ 1–5 (28.11.2026), offen: 6 „Nebel-Runde“
+Dazu gebaut: **Live aufdecken** (👣-Knopf, läuft auch bei Navigation automatisch) –
+deckt bei offener App und Bildschirm an live auf, speichert eine „Live-Spur“
+(zählt nicht in der Statistik; die vollständige Aufzeichnung bleibt die Uhr).
+
 1. Route planen: Start, Zwischenpunkte, Ziel antippen → Weg folgt echten Pfaden (z. B. BRouter,
    Profil Wandern bzw. Trailrunning).
 2. Höhenprofil, km, Höhenmeter, geschätzte Gehzeit; Rundtour-Modus.

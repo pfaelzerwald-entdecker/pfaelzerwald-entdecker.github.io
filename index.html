@@ -15,8 +15,9 @@
   <header class="topbar">
     <h1>Pfälzerwald-Entdecker</h1>
     <div class="aktionen">
-      <label class="knopf">
-        GPX importieren
+      <button id="planer-knopf" class="knopf knopf-planen" type="button" aria-expanded="false">Planen</button>
+      <label class="knopf" title="GPX-Tour importieren">
+        Import
         <input id="gpx-datei" type="file" multiple hidden>
       </label>
       <button id="touren-knopf" class="knopf" type="button" aria-expanded="false">Touren (0)</button>
@@ -92,6 +93,53 @@
       Zeit = Start bis Ende der Aufzeichnung (mit Pausen).</p>
   </section>
 
+  <section id="planer-panel" class="panel panel-planer" hidden aria-label="Route planen">
+    <div class="panel-kopf">
+      <h2>Route planen</h2>
+      <button id="planer-zu" class="knopf-klein" type="button" aria-label="Schließen">✕</button>
+    </div>
+    <p id="planer-hinweis" class="hinweis">Tippe auf die Karte, um den Startpunkt zu setzen.</p>
+
+    <div id="planer-werte" hidden>
+      <div class="kacheln kacheln-4">
+        <div class="kachel"><span>Strecke</span><strong id="pl-km">–</strong></div>
+        <div class="kachel"><span>↑ Aufstieg</span><strong id="pl-auf">–</strong></div>
+        <div class="kachel"><span>↓ Abstieg</span><strong id="pl-ab">–</strong></div>
+        <div class="kachel"><span>Gehzeit ≈</span><strong id="pl-zeit">–</strong></div>
+      </div>
+      <div id="pl-profil" class="profil" role="img" aria-label="Höhenprofil der Route"></div>
+      <p id="pl-profil-info" class="hinweis profil-info"></p>
+    </div>
+
+    <div class="aktionen aktionen-umbruch">
+      <button id="pl-zurueck" class="knopf-klein" type="button">↶ Rückgängig</button>
+      <button id="pl-rund" class="knopf-klein" type="button">⟲ Zurück zum Start</button>
+      <button id="pl-neu" class="knopf-klein" type="button">Neu</button>
+    </div>
+    <div class="aktionen aktionen-umbruch">
+      <button id="pl-nav" class="knopf knopf-gruen" type="button">▶ Navigieren</button>
+      <button id="pl-gpx" class="knopf-klein" type="button">⌚ An Uhr (GPX)</button>
+      <button id="pl-speichern" class="knopf-klein" type="button">Speichern</button>
+    </div>
+
+    <details class="routen-liste">
+      <summary>Gespeicherte Routen (<span id="pl-anzahl">0</span>)</summary>
+      <ul id="pl-liste" class="liste"></ul>
+    </details>
+    <details class="planer-info">
+      <summary>Hilfe &amp; Hinweise</summary>
+      <p class="hinweis">Punkte verschieben: gedrückt halten und ziehen. Zwischenpunkt antippen = entfernen.
+        Gehzeit nach DIN 33466. Routing: <a href="https://brouter.de/" target="_blank" rel="noopener">BRouter</a>
+        (braucht Internet; die Punkte gehen an brouter.de und werden dort ca. 2 Wochen protokolliert),
+        Daten © OpenStreetMap-Mitwirkende.</p>
+    </details>
+  </section>
+
+  <div id="nav-leiste" class="nav-leiste" hidden role="status">
+    <span id="nav-text">Warte auf Standort …</span>
+    <button id="nav-ende" class="knopf-klein" type="button">Beenden</button>
+  </div>
+
   <div id="meldung" class="meldung" role="status" hidden></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
@@ -101,6 +149,8 @@
   <script src="stats.js"></script>
   <script src="standort.js"></script>
   <script src="orte.js"></script>
+  <script src="live.js"></script>
+  <script src="planer.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

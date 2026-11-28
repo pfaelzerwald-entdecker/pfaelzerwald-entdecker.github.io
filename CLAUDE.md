@@ -55,7 +55,12 @@ Ziel: Motivation, mehr Sport zu machen und möglichst viel Pfälzerwald zu erkun
 
 Plan für Version 1: siehe `PLAN-V1.md`. V1 Schritte 1–7 gebaut, dazu Statistik-Seite
 und einstellbare Nebelbreite (Standard 30 m je Wegseite). Weitere Pakete: `ROADMAP.md`
-(A Wanderkarte ✅: Topo-Karte, Waymarked-Trails-Wanderwege, Orte aus OSM, Kompass).
+(A Wanderkarte ✅: Topo-Karte, Waymarked-Trails-Wanderwege, Orte aus OSM, Kompass;
+B Planen ✅: BRouter-Planer, Höhenprofil, Gehzeit, Routen speichern, GPX an Uhr, Navigation,
+Live aufdecken).
+
+- Routing: BRouter-Server brouter.de, Profil `hiking-mountain`, CORS erlaubt, keine API-Bedingungen
+  gefunden – nur bei Bedarf abfragen (nicht automatisch). Server protokolliert Koordinaten ca. 2 Wochen.
 
 - Kartendienste (Lizenz geprüft 28.11.2026): OpenTopoMap (CC-BY-SA, keine Massendownloads),
   Waymarked Trails Overlay (CC-BY-SA 3.0 DE, moderate Zugriffe, Referer nicht unterdrücken).

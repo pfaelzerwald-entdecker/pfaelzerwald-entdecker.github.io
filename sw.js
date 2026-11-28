@@ -3,7 +3,7 @@
 // kein Vorab-Laden / Offline-Sammeln fremder Kacheln).
 'use strict';
 
-const VERSION = 'v5';
+const VERSION = 'v7';
 const CACHE = `pwe-app-${VERSION}`;
 
 const APP_DATEIEN = [
@@ -17,6 +17,8 @@ const APP_DATEIEN = [
   'stats.js',
   'standort.js',
   'orte.js',
+  'planer.js',
+  'live.js',
   'data/orte.json',
   'manifest.webmanifest',
   'icons/icon-192.png',

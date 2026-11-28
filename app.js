@@ -102,7 +102,7 @@ const el = {
   radiusWert: document.getElementById('radius-wert'),
 };
 
-createStandort(map, melden);
+const standort = createStandort(map, melden);
 
 el.radius.value = radiusLaden();
 el.radiusWert.textContent = el.radius.value + ' m';
@@ -140,7 +140,7 @@ function neueId() {
 // ---------- Anzeige ----------
 function anzeigen() {
   touren.sort((a, b) => (b.datum || '').localeCompare(a.datum || ''));
-  fog.setStrecken(touren.map(t => t.punkte));
+  nebelZeichnen();
   el.tourenKnopf.textContent = `Touren (${touren.length})`;
   el.leer.hidden = touren.length > 0;
 
@@ -182,7 +182,7 @@ function anzeigen() {
 }
 
 function panelZeigen(an) {
-  if (an) statistikZeigen(false);
+  if (an) { statistikZeigen(false); document.dispatchEvent(new CustomEvent('panels-schliessen')); }
   el.panel.hidden = !an;
   el.tourenKnopf.setAttribute('aria-expanded', String(an));
 }
@@ -232,7 +232,8 @@ function kachelnFuellen(p) {
 function statistikAnzeigen() {
   if (st.panel.hidden) return;
   const anzahlBalken = { tag: 14, woche: 12, monat: 12, jahr: 5 }[stArt];
-  const { perioden, gesamt } = statistik(touren, stArt, anzahlBalken);
+  // Live-Spuren nur für den Nebel, nicht für die Statistik (die echte Aufzeichnung kommt von der Uhr)
+  const { perioden, gesamt } = statistik(touren.filter(t => !t.live), stArt, anzahlBalken);
   const auswahl = perioden.find(p => p.key === stAuswahl) || perioden[0];
   kachelnFuellen(auswahl);
 
@@ -284,7 +285,7 @@ function statistikAnzeigen() {
 }
 
 function statistikZeigen(an) {
-  if (an) panelZeigen(false);
+  if (an) { panelZeigen(false); document.dispatchEvent(new CustomEvent('panels-schliessen')); }
   st.panel.hidden = !an;
   st.knopf.setAttribute('aria-expanded', String(an));
   if (an) statistikAnzeigen();
@@ -403,6 +404,7 @@ async function backupSpeichern() {
     exportiertAm: new Date().toISOString(),
     einstellungen: { radiusM: radiusLaden(), schrittlaengeCm: schrittlaenge() },
     touren: await Touren.alle(),
+    routen: await Routen.alle(),
   };
   const blob = new Blob([JSON.stringify(daten)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -414,7 +416,7 @@ async function backupSpeichern() {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   try { localStorage.setItem(BACKUP_KEY, daten.exportiertAm); } catch (e) { /* egal */ }
   backupInfoZeigen();
-  melden(`Backup mit ${daten.touren.length} Touren gespeichert (Ordner „Downloads“).`);
+  melden(`Backup mit ${daten.touren.length} Touren und ${daten.routen.length} Routen gespeichert (Ordner „Downloads“).`);
 }
 
 function istTour(t) {
@@ -449,8 +451,25 @@ async function backupLaden(datei) {
     touren.push(tour);
     neu++;
   }
+  // Geplante Routen (ab Backup-Format mit „routen“)
+  let neueRouten = 0;
+  if (Array.isArray(daten.routen)) {
+    const vorhandeneRouten = new Set((await Routen.alle()).map(r => r.id));
+    for (const r of daten.routen) {
+      const ok = r && typeof r.id === 'string' && Array.isArray(r.coords) && r.coords.length >= 2 &&
+        Array.isArray(r.punkte) && Number.isFinite(r.laengeM);
+      if (!ok || vorhandeneRouten.has(r.id)) continue;
+      await Routen.speichern({
+        id: r.id, name: String(r.name || 'Route'), erstellt: String(r.erstellt || new Date().toISOString()),
+        punkte: r.punkte, coords: r.coords, laengeM: r.laengeM,
+        aufM: r.aufM || 0, abM: r.abM || 0, dauerS: r.dauerS || 0,
+      });
+      neueRouten++;
+    }
+  }
   anzeigen();
   const teile = [`${neu} ${neu === 1 ? 'Tour' : 'Touren'} übernommen`];
+  if (neueRouten) teile.push(`${neueRouten} ${neueRouten === 1 ? 'Route' : 'Routen'} übernommen`);
   if (vorhanden) teile.push(`${vorhanden} schon vorhanden`);
   if (kaputt) teile.push(`${kaputt} fehlerhaft übersprungen`);
   melden(teile.join(' · '));
@@ -463,6 +482,31 @@ bk.laden.addEventListener('change', async () => {
   if (datei) await backupLaden(datei);
 });
 backupInfoZeigen();
+
+// ---------- Planer ----------
+document.addEventListener('panels-schliessen', () => {
+  if (!el.panel.hidden) panelZeigen(false);
+  if (!st.panel.hidden) statistikZeigen(false);
+});
+// ---------- Live aufdecken ----------
+var liveAktuell = null; // var: wird evtl. vor dieser Zeile von anzeigen() gelesen
+function nebelZeichnen() {
+  const strecken = touren.map(t => t.punkte);
+  if (liveAktuell && liveAktuell.punkte.length >= 2 && !touren.includes(liveAktuell)) strecken.push(liveAktuell.punkte);
+  fog.setStrecken(strecken);
+}
+const live = createLive(map, {
+  melden,
+  standort,
+  beiAenderung(laufend, fertig) {
+    liveAktuell = laufend;
+    if (fertig && !touren.some(t => t.id === fertig.id)) touren.push(fertig);
+    if (fertig || laufend === null) anzeigen();
+    else nebelZeichnen();
+  },
+});
+
+createPlaner(map, { melden, standort, live });
 
 // ---------- Start ----------
 Touren.alle()
