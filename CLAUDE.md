@@ -53,4 +53,10 @@ Ziel: Motivation, mehr Sport zu machen und möglichst viel Pfälzerwald zu erkun
 
 ## Stand
 
-Plan für Version 1: siehe `PLAN-V1.md`.
+Plan für Version 1: siehe `PLAN-V1.md`. V1 Schritte 1–7 gebaut, dazu Statistik-Seite
+und einstellbare Nebelbreite (Standard 30 m je Wegseite).
+
+- Repo (öffentlich): https://github.com/sv-goecklingen-white-tigers/pfaelzerwald-entdecker
+- App: https://sv-goecklingen-white-tigers.github.io/pfaelzerwald-entdecker/ (GitHub Pages, Branch `main`, Wurzel)
+- Lokal testen: `python -m http.server 8080` im Projektordner.
+- Bei Änderungen an App-Dateien `VERSION` in `sw.js` hochzählen und neue Dateien in `APP_DATEIEN` eintragen.
