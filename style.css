@@ -43,3 +43,129 @@ body {
   pointer-events: none;
   transition: opacity 0.15s;
 }
+
+/* ---------- Kopfzeile ---------- */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.aktionen {
+  display: flex;
+  gap: 8px;
+}
+
+.knopf {
+  display: inline-block;
+  background: #fff;
+  color: var(--gruen);
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.knopf-klein {
+  background: transparent;
+  border: 1px solid #c9c3b3;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: #333;
+}
+
+/* ---------- Tourenliste ---------- */
+.panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--hell);
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.3);
+  z-index: 1100;
+  padding: 12px 16px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.panel-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.leer {
+  color: #666;
+}
+
+#touren-liste {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+#touren-liste li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid #ddd6c4;
+}
+
+.tour-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+.tour-info strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tour-info span {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+/* ---------- Meldung ---------- */
+.meldung {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 40px;
+  z-index: 1200;
+  background: #222;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+[hidden] { display: none !important; }

@@ -11,11 +11,31 @@
 <body>
   <header class="topbar">
     <h1>Pfälzerwald-Entdecker</h1>
+    <div class="aktionen">
+      <label class="knopf">
+        GPX importieren
+        <input id="gpx-datei" type="file" multiple hidden>
+      </label>
+      <button id="touren-knopf" class="knopf" type="button" aria-expanded="false">Touren (0)</button>
+    </div>
   </header>
   <main id="map" aria-label="Karte"></main>
+
+  <section id="touren-panel" class="panel" hidden aria-label="Meine Touren">
+    <div class="panel-kopf">
+      <h2>Meine Touren</h2>
+      <button id="panel-zu" class="knopf-klein" type="button" aria-label="Schließen">✕</button>
+    </div>
+    <p id="touren-leer" class="leer">Noch keine Touren. Tippe auf „GPX importieren“.</p>
+    <ul id="touren-liste"></ul>
+  </section>
+
+  <div id="meldung" class="meldung" role="status" hidden></div>
+
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="fog.js"></script>
-  <script src="testdaten.js"></script>
+  <script src="gpx.js"></script>
+  <script src="db.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

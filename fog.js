@@ -80,6 +80,7 @@ function createFog(map, opts = {}) {
 
   return {
     addStrecke(punkte) { strecken.push(punkte); zeichnen(); },
+    setStrecken(liste) { strecken.length = 0; strecken.push(...liste); zeichnen(); },
     clear() { strecken.length = 0; zeichnen(); },
     redraw: zeichnen,
   };
