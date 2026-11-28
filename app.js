@@ -168,6 +168,13 @@ el.datei.addEventListener('change', async () => {
 el.tourenKnopf.addEventListener('click', () => panelZeigen(el.panel.hidden));
 el.panelZu.addEventListener('click', () => panelZeigen(false));
 
+// ---------- Offline-Fähigkeit ----------
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service Worker:', e));
+  });
+}
+
 // ---------- Start ----------
 Touren.alle()
   .then(liste => { touren = liste; anzeigen(); })
