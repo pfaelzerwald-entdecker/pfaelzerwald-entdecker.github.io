@@ -96,7 +96,8 @@ function anzeigen() {
     name.textContent = t.name;
     const details = document.createElement('span');
     details.textContent = [datumText(t.datum), km(t.laengeM),
-      t.hoehenmeterAuf != null ? `${t.hoehenmeterAuf} Hm` : null].filter(Boolean).join(' · ');
+      t.hoehenmeterAuf != null ? `${t.hoehenmeterAuf} Hm` : null,
+      t.dauerS ? dauerText(t.dauerS) : null].filter(Boolean).join(' · ');
     info.append(name, details);
     info.addEventListener('click', () => {
       map.fitBounds(L.latLngBounds(t.punkte), { padding: [30, 30] });
@@ -119,12 +120,133 @@ function anzeigen() {
     li.append(info, weg);
     return li;
   }));
+  statistikAnzeigen();
 }
 
 function panelZeigen(an) {
+  if (an) statistikZeigen(false);
   el.panel.hidden = !an;
   el.tourenKnopf.setAttribute('aria-expanded', String(an));
 }
+
+// ---------- Statistik ----------
+const st = {
+  panel: document.getElementById('statistik-panel'),
+  knopf: document.getElementById('statistik-knopf'),
+  zu: document.getElementById('statistik-zu'),
+  segment: document.querySelectorAll('.segment button'),
+  titel: document.getElementById('st-titel'),
+  km: document.getElementById('st-km'),
+  hm: document.getElementById('st-hm'),
+  zeit: document.getElementById('st-zeit'),
+  schritte: document.getElementById('st-schritte'),
+  anzahl: document.getElementById('st-anzahl'),
+  balken: document.getElementById('st-balken'),
+  tabelle: document.getElementById('st-tabelle'),
+  leer: document.getElementById('st-leer'),
+  schrittRegler: document.getElementById('schrittlaenge'),
+  schrittWert: document.getElementById('schritt-wert'),
+};
+
+const SCHRITT_KEY = 'pwe-schrittlaenge';
+let stArt = 'woche';
+let stAuswahl = null; // key des gewählten Zeitraums (null = aktueller)
+
+function schrittlaenge() {
+  try {
+    const v = parseInt(localStorage.getItem(SCHRITT_KEY), 10);
+    if (v >= 50 && v <= 130) return v;
+  } catch (e) { /* kein Speicher */ }
+  return 75;
+}
+
+const zahl = n => n.toLocaleString('de-DE');
+
+function kachelnFuellen(p) {
+  st.titel.textContent = p.lang;
+  st.km.textContent = km(p.laengeM);
+  st.hm.textContent = `${zahl(p.hoehenmeterAuf)} m`;
+  st.zeit.textContent = dauerText(p.dauerS);
+  st.schritte.textContent = zahl(schritteSchaetzen(p.laengeM, schrittlaenge()));
+  st.anzahl.textContent = zahl(p.anzahl);
+}
+
+function statistikAnzeigen() {
+  if (st.panel.hidden) return;
+  const anzahlBalken = { tag: 14, woche: 12, monat: 12, jahr: 5 }[stArt];
+  const { perioden, gesamt } = statistik(touren, stArt, anzahlBalken);
+  const auswahl = perioden.find(p => p.key === stAuswahl) || perioden[0];
+  kachelnFuellen(auswahl);
+
+  // Balken: älteste links, neueste rechts
+  const sichtbar = perioden.slice(0, anzahlBalken).reverse();
+  const max = Math.max(1, ...sichtbar.map(p => p.laengeM));
+  st.balken.replaceChildren(...sichtbar.map(p => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'balken-spalte' + (p.key === auswahl.key ? ' gewaehlt' : '');
+    b.title = `${p.lang}: ${km(p.laengeM)}`;
+    b.setAttribute('aria-label', `${p.lang}: ${km(p.laengeM)}`);
+    b.setAttribute('aria-pressed', String(p.key === auswahl.key));
+    const saeule = document.createElement('span');
+    saeule.className = 'saeule';
+    saeule.style.height = p.laengeM ? `${Math.max(3, (p.laengeM / max) * 100)}%` : '0';
+    const wert = document.createElement('span');
+    wert.className = 'balken-wert';
+    wert.textContent = p.laengeM && p.key === auswahl.key ? (p.laengeM / 1000).toFixed(1) : '';
+    const flaeche = document.createElement('span');
+    flaeche.className = 'balken-flaeche';
+    flaeche.append(wert, saeule);
+    const label = document.createElement('span');
+    label.className = 'balken-label';
+    label.textContent = p.kurz;
+    b.append(flaeche, label);
+    b.addEventListener('click', () => { stAuswahl = p.key; statistikAnzeigen(); });
+    return b;
+  }));
+
+  // Tabelle: nur Zeiträume mit Touren + Gesamt
+  const mitTouren = perioden.filter(p => p.anzahl > 0);
+  const zeile = (p, gesamtZeile) => {
+    const tr = document.createElement('tr');
+    if (gesamtZeile) tr.className = 'gesamt';
+    else if (p.key === auswahl.key) tr.className = 'gewaehlt';
+    for (const text of [gesamtZeile ? 'Gesamt' : p.lang, (p.laengeM / 1000).toFixed(1),
+      zahl(p.hoehenmeterAuf), dauerText(p.dauerS), zahl(p.anzahl)]) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      tr.append(td);
+    }
+    if (!gesamtZeile) tr.addEventListener('click', () => { stAuswahl = p.key; statistikAnzeigen(); });
+    return tr;
+  };
+  st.tabelle.replaceChildren(...mitTouren.map(p => zeile(p, false)),
+    ...(touren.length ? [zeile(gesamt, true)] : []));
+  st.leer.hidden = touren.length > 0;
+}
+
+function statistikZeigen(an) {
+  if (an) panelZeigen(false);
+  st.panel.hidden = !an;
+  st.knopf.setAttribute('aria-expanded', String(an));
+  if (an) statistikAnzeigen();
+}
+
+st.knopf.addEventListener('click', () => statistikZeigen(st.panel.hidden));
+st.zu.addEventListener('click', () => statistikZeigen(false));
+st.segment.forEach(b => b.addEventListener('click', () => {
+  stArt = b.dataset.art;
+  stAuswahl = null;
+  st.segment.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  statistikAnzeigen();
+}));
+st.schrittRegler.value = schrittlaenge();
+st.schrittWert.textContent = st.schrittRegler.value + ' cm';
+st.schrittRegler.addEventListener('input', () => {
+  st.schrittWert.textContent = st.schrittRegler.value + ' cm';
+  try { localStorage.setItem(SCHRITT_KEY, st.schrittRegler.value); } catch (e) { /* egal */ }
+  statistikAnzeigen();
+});
 
 // ---------- Import ----------
 function istDoppelt(neu) {

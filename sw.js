@@ -3,7 +3,7 @@
 // kein Vorab-Laden / Offline-Sammeln fremder Kacheln).
 'use strict';
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `pwe-app-${VERSION}`;
 
 const APP_DATEIEN = [
@@ -14,6 +14,7 @@ const APP_DATEIEN = [
   'fog.js',
   'gpx.js',
   'db.js',
+  'stats.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

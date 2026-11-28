@@ -183,3 +183,150 @@ body {
   width: 100%;
   accent-color: var(--gruen);
 }
+
+/* ---------- Statistik ---------- */
+.panel-gross {
+  max-height: 85vh;
+}
+
+.segment {
+  display: flex;
+  margin: 10px 0;
+  border: 1px solid var(--gruen);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segment button {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--gruen);
+  padding: 8px 0;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--gruen);
+  cursor: pointer;
+}
+
+.segment button:first-child { border-left: 0; }
+
+.segment button[aria-pressed="true"] {
+  background: var(--gruen);
+  color: #fff;
+  font-weight: 600;
+}
+
+.st-titel {
+  margin: 4px 0 6px;
+  font-weight: 600;
+}
+
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.kachel {
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kachel span {
+  font-size: 0.75rem;
+  color: #555;
+}
+
+.kachel strong {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-unter {
+  margin: 14px 0 6px;
+  font-size: 0.9rem;
+  color: #444;
+}
+
+.balken {
+  display: flex;
+  gap: 2px;
+  height: 130px;
+  align-items: stretch;
+}
+
+.balken-spalte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.balken-flaeche {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border-bottom: 1px solid #b9b2a0;
+}
+
+.saeule {
+  width: 70%;
+  background: #8fb59a;
+  border-radius: 4px 4px 0 0;
+}
+
+.balken-spalte.gewaehlt .saeule { background: var(--gruen); }
+
+.balken-wert {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #222;
+}
+
+.balken-label {
+  font-size: 0.65rem;
+  color: #555;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  padding-top: 2px;
+}
+
+.st-tabelle {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-tabelle th,
+.st-tabelle td {
+  text-align: right;
+  padding: 6px 4px;
+  border-bottom: 1px solid #ddd6c4;
+}
+
+.st-tabelle th:first-child,
+.st-tabelle td:first-child { text-align: left; }
+
+.st-tabelle th { font-weight: 600; color: #444; }
+.st-tabelle tbody tr { cursor: pointer; }
+.st-tabelle tr.gewaehlt { background: #e3ecdf; }
+.st-tabelle tr.gesamt { font-weight: 700; cursor: default; }
+
+.hinweis {
+  font-size: 0.8rem;
+  color: #666;
+}

@@ -20,6 +20,7 @@
         <input id="gpx-datei" type="file" multiple hidden>
       </label>
       <button id="touren-knopf" class="knopf" type="button" aria-expanded="false">Touren (0)</button>
+      <button id="statistik-knopf" class="knopf" type="button" aria-expanded="false">Statistik</button>
     </div>
   </header>
   <main id="map" aria-label="Karte"></main>
@@ -37,12 +38,53 @@
     <ul id="touren-liste"></ul>
   </section>
 
+  <section id="statistik-panel" class="panel panel-gross" hidden aria-label="Statistik">
+    <div class="panel-kopf">
+      <h2>Statistik</h2>
+      <button id="statistik-zu" class="knopf-klein" type="button" aria-label="Schließen">✕</button>
+    </div>
+
+    <div class="segment" role="group" aria-label="Zeitraum">
+      <button type="button" data-art="tag">Tag</button>
+      <button type="button" data-art="woche" aria-pressed="true">Woche</button>
+      <button type="button" data-art="monat">Monat</button>
+      <button type="button" data-art="jahr">Jahr</button>
+    </div>
+
+    <p id="st-titel" class="st-titel"></p>
+    <div class="kacheln">
+      <div class="kachel"><span>Strecke</span><strong id="st-km">–</strong></div>
+      <div class="kachel"><span>Höhenmeter</span><strong id="st-hm">–</strong></div>
+      <div class="kachel"><span>Zeit</span><strong id="st-zeit">–</strong></div>
+      <div class="kachel"><span>Schritte ≈</span><strong id="st-schritte">–</strong></div>
+      <div class="kachel"><span>Touren</span><strong id="st-anzahl">–</strong></div>
+    </div>
+
+    <h3 class="st-unter">km je Zeitraum</h3>
+    <div id="st-balken" class="balken" role="group" aria-label="Kilometer je Zeitraum, antippen zum Auswählen"></div>
+
+    <h3 class="st-unter">Alle Zeiträume mit Touren</h3>
+    <table class="st-tabelle">
+      <thead><tr><th>Zeitraum</th><th>km</th><th>Hm</th><th>Zeit</th><th>Touren</th></tr></thead>
+      <tbody id="st-tabelle"></tbody>
+    </table>
+    <p id="st-leer" class="leer" hidden>Noch keine Touren.</p>
+
+    <label class="einstellung">
+      <span>Schrittlänge für die Schätzung: <strong id="schritt-wert">75 cm</strong></span>
+      <input id="schrittlaenge" type="range" min="50" max="130" step="5" value="75">
+    </label>
+    <p class="hinweis">Schritte sind aus den km geschätzt – GPX-Dateien enthalten keine Schritte.
+      Zeit = Start bis Ende der Aufzeichnung (mit Pausen).</p>
+  </section>
+
   <div id="meldung" class="meldung" role="status" hidden></div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="fog.js"></script>
   <script src="gpx.js"></script>
   <script src="db.js"></script>
+  <script src="stats.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

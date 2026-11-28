@@ -15,7 +15,7 @@ function abstandM(a, b) {
 /**
  * @param {string} text  Inhalt der GPX-Datei
  * @param {string} dateiname
- * @returns {{name:string, datum:string|null, punkte:number[][], laengeM:number, hoehenmeterAuf:number|null}}
+ * @returns {{name:string, datum:string|null, punkte:number[][], laengeM:number, hoehenmeterAuf:number|null, dauerS:number|null}}
  */
 function parseGpx(text, dateiname) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
@@ -31,6 +31,7 @@ function parseGpx(text, dateiname) {
   const punkte = [];
   const hoehen = [];
   let ersteZeit = null;
+  let letzteZeit = null;
   for (const k of knoten) {
     const lat = parseFloat(k.getAttribute('lat'));
     const lon = parseFloat(k.getAttribute('lon'));
@@ -38,9 +39,10 @@ function parseGpx(text, dateiname) {
     punkte.push([lat, lon]);
     const ele = k.getElementsByTagNameNS('*', 'ele')[0];
     hoehen.push(ele ? parseFloat(ele.textContent) : NaN);
-    if (!ersteZeit) {
-      const t = k.getElementsByTagNameNS('*', 'time')[0];
-      if (t) ersteZeit = t.textContent.trim();
+    const t = k.getElementsByTagNameNS('*', 'time')[0];
+    if (t) {
+      if (!ersteZeit) ersteZeit = t.textContent.trim();
+      letzteZeit = t.textContent.trim();
     }
   }
   if (punkte.length < 2) throw new Error('Zu wenige Streckenpunkte');
@@ -73,5 +75,12 @@ function parseGpx(text, dateiname) {
 
   const datum = ersteZeit && !isNaN(Date.parse(ersteZeit)) ? new Date(ersteZeit).toISOString() : null;
 
-  return { name, datum, punkte, laengeM: Math.round(laengeM), hoehenmeterAuf };
+  // Dauer = erste bis letzte Zeitangabe der Strecke (inkl. Pausen)
+  let dauerS = null;
+  if (ersteZeit && letzteZeit) {
+    const d = (Date.parse(letzteZeit) - Date.parse(ersteZeit)) / 1000;
+    if (Number.isFinite(d) && d > 0) dauerS = Math.round(d);
+  }
+
+  return { name, datum, punkte, laengeM: Math.round(laengeM), hoehenmeterAuf, dauerS };
 }
