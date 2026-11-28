@@ -36,6 +36,20 @@
     </label>
     <p id="touren-leer" class="leer">Noch keine Touren. Tippe auf „GPX importieren“.</p>
     <ul id="touren-liste"></ul>
+
+    <div class="backup">
+      <h3 class="st-unter">Backup</h3>
+      <p class="hinweis">Deine Touren liegen nur auf diesem Gerät. Speichere ab und zu ein Backup
+        (z. B. in Google Drive), damit nichts verloren geht.</p>
+      <div class="aktionen">
+        <button id="backup-speichern" class="knopf-klein" type="button">Backup speichern</button>
+        <label class="knopf-klein">
+          Backup laden
+          <input id="backup-datei" type="file" hidden>
+        </label>
+      </div>
+      <p id="backup-info" class="hinweis"></p>
+    </div>
   </section>
 
   <section id="statistik-panel" class="panel panel-gross" hidden aria-label="Statistik">

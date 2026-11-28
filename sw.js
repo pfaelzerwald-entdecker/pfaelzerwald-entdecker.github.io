@@ -3,7 +3,7 @@
 // kein Vorab-Laden / Offline-Sammeln fremder Kacheln).
 'use strict';
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `pwe-app-${VERSION}`;
 
 const APP_DATEIEN = [
@@ -43,10 +43,31 @@ self.addEventListener('activate', event => {
   );
 });
 
+// Android „Teilen“ → App: Dateien kurz ablegen, dann App öffnen.
+// Die App holt sie dort ab, importiert sie und löscht die Ablage wieder.
+const SHARE_CACHE = 'pwe-geteilt';
+
+async function geteiltAnnehmen(req) {
+  const daten = await req.formData();
+  const dateien = daten.getAll('gpx').filter(f => f && typeof f !== 'string');
+  const ablage = await caches.open(SHARE_CACHE);
+  let i = 0;
+  for (const f of dateien) {
+    await ablage.put(`geteilt/${Date.now()}-${i++}`, new Response(f, {
+      headers: { 'x-dateiname': encodeURIComponent(f.name || 'geteilt.gpx') },
+    }));
+  }
+  return Response.redirect('./?geteilt=1', 303);
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (req.method === 'POST' && url.origin === self.location.origin && url.pathname.endsWith('/share-target')) {
+    event.respondWith(geteiltAnnehmen(req).catch(() => Response.redirect('./?geteilt=fehler', 303)));
+    return;
+  }
+  if (req.method !== 'GET') return;
   if (url.origin !== self.location.origin) return; // fremde Server (Kacheln) normal laden
 
   // Erst Netz (damit Updates ankommen), bei Offline aus dem Zwischenspeicher

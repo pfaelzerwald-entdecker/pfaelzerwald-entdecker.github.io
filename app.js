@@ -297,7 +297,117 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// ---------- Über „Teilen“ empfangene Dateien ----------
+async function geteilteImportieren() {
+  const param = new URLSearchParams(location.search).get('geteilt');
+  if (!param) return;
+  history.replaceState(null, '', location.pathname); // Parameter aus der Adresse entfernen
+  if (param === 'fehler') { melden('Geteilte Datei konnte nicht angenommen werden.'); return; }
+  if (!('caches' in window)) return;
+  const ablage = await caches.open('pwe-geteilt');
+  const eintraege = await ablage.keys();
+  const dateien = [];
+  for (const req of eintraege) {
+    const antwort = await ablage.match(req);
+    const name = decodeURIComponent(antwort.headers.get('x-dateiname') || 'geteilt.gpx');
+    dateien.push(new File([await antwort.blob()], name));
+    await ablage.delete(req);
+  }
+  if (dateien.length) await dateienImportieren(dateien);
+  else melden('Keine Datei empfangen.');
+}
+
+// ---------- Backup ----------
+const BACKUP_KEY = 'pwe-letztes-backup';
+const bk = {
+  speichern: document.getElementById('backup-speichern'),
+  laden: document.getElementById('backup-datei'),
+  info: document.getElementById('backup-info'),
+};
+
+function backupInfoZeigen() {
+  let letztes = null;
+  try { letztes = localStorage.getItem(BACKUP_KEY); } catch (e) { /* egal */ }
+  bk.info.textContent = letztes
+    ? `Letztes Backup: ${datumText(letztes)}`
+    : 'Noch kein Backup gespeichert.';
+}
+
+function heuteText() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+async function backupSpeichern() {
+  const daten = {
+    app: 'pfaelzerwald-entdecker',
+    format: 1,
+    exportiertAm: new Date().toISOString(),
+    einstellungen: { radiusM: radiusLaden(), schrittlaengeCm: schrittlaenge() },
+    touren: await Touren.alle(),
+  };
+  const blob = new Blob([JSON.stringify(daten)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `pfaelzerwald-backup-${heuteText()}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  try { localStorage.setItem(BACKUP_KEY, daten.exportiertAm); } catch (e) { /* egal */ }
+  backupInfoZeigen();
+  melden(`Backup mit ${daten.touren.length} Touren gespeichert (Ordner „Downloads“).`);
+}
+
+function istTour(t) {
+  return t && typeof t.id === 'string' && Array.isArray(t.punkte) && t.punkte.length >= 2 &&
+    t.punkte.every(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) &&
+    Number.isFinite(t.laengeM);
+}
+
+async function backupLaden(datei) {
+  let daten;
+  try {
+    daten = JSON.parse(await datei.text());
+  } catch (e) {
+    melden('Das ist keine Backup-Datei.');
+    return;
+  }
+  if (!daten || daten.app !== 'pfaelzerwald-entdecker' || !Array.isArray(daten.touren)) {
+    melden('Das ist keine Backup-Datei vom Pfälzerwald-Entdecker.');
+    return;
+  }
+  // Zusammenführen: vorhandene Touren bleiben, nur neue kommen dazu
+  let neu = 0, vorhanden = 0, kaputt = 0;
+  for (const t of daten.touren) {
+    if (!istTour(t)) { kaputt++; continue; }
+    if (touren.some(x => x.id === t.id) || istDoppelt(t)) { vorhanden++; continue; }
+    const tour = {
+      id: t.id, name: String(t.name || 'Tour'), datum: t.datum || null, punkte: t.punkte,
+      laengeM: t.laengeM, hoehenmeterAuf: t.hoehenmeterAuf ?? null, dauerS: t.dauerS ?? null,
+      importiertAm: t.importiertAm || new Date().toISOString(),
+    };
+    await Touren.speichern(tour);
+    touren.push(tour);
+    neu++;
+  }
+  anzeigen();
+  const teile = [`${neu} ${neu === 1 ? 'Tour' : 'Touren'} übernommen`];
+  if (vorhanden) teile.push(`${vorhanden} schon vorhanden`);
+  if (kaputt) teile.push(`${kaputt} fehlerhaft übersprungen`);
+  melden(teile.join(' · '));
+}
+
+bk.speichern.addEventListener('click', () => backupSpeichern().catch(e => melden('Backup-Fehler: ' + e.message)));
+bk.laden.addEventListener('change', async () => {
+  const datei = bk.laden.files[0];
+  bk.laden.value = '';
+  if (datei) await backupLaden(datei);
+});
+backupInfoZeigen();
+
 // ---------- Start ----------
 Touren.alle()
   .then(liste => { touren = liste; anzeigen(); })
-  .catch(e => melden('Datenbank-Fehler: ' + e.message));
+  .then(geteilteImportieren)
+  .catch(e => melden('Fehler: ' + e.message));

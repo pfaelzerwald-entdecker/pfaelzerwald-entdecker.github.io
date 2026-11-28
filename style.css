@@ -330,3 +330,13 @@ body {
   font-size: 0.8rem;
   color: #666;
 }
+
+/* ---------- Backup ---------- */
+.backup {
+  margin-top: 12px;
+  border-top: 1px solid #ddd6c4;
+}
+
+.backup .aktionen {
+  flex-wrap: wrap;
+}
