@@ -17,9 +17,10 @@ der Strecke weg. Mehr nicht.
 - Ob der Browser die API direkt aufrufen darf (CORS): unbekannt.
 
 **Weg B – GPX-Datei → App: ja, kostenlos, ohne Server.**
-- Kette: Uhr → Zepp-App → (Sync, kostenlos) Strava → Strava-Webseite → Aktivität →
-  „GPX exportieren“ → Datei in der App öffnen.
-- Oder direkt aus Zepp, falls Zepp einen GPX-Export hat (unklar, Nutzer prüft).
+- **Hauptweg (bestätigt):** Uhr → Zepp-App → Training → Export als **GPX** →
+  Datei in der App öffnen bzw. „Teilen“ an die App. Zepp bietet GPX, TCX und FIT;
+  V1 liest **GPX** (einfachstes Format). TCX/FIT evtl. später.
+- Ersatzweg: Zepp → (Sync) Strava → Strava-Webseite → Aktivität → „GPX exportieren“.
 - Alte Touren: Strava „Meine Daten herunterladen“ (Gesamtexport, kostenlos).
 - In der App zwei Wege:
   1. Knopf „GPX importieren“ (Datei-Auswahl) – funktioniert immer.
@@ -46,8 +47,7 @@ Offline-Karte.
 7. Erst nach OK: auf GitHub Pages stellen.
 
 ## Offene Fragen an den Nutzer
-1. **Zepp:** Gibt es bei einem Training einen GPX-Export? (Zepp → Training öffnen →
-   Teilen-/Drei-Punkte-Menü ansehen.)
+1. ~~Zepp GPX-Export?~~ **Geklärt:** ja, GPX/TCX/FIT möglich.
 2. **Strava-API:** Auf strava.com/settings/api nachsehen, ob dort „nur für Abonnenten“
    steht. (Nur zur Info – V1 braucht die API nicht.)
 3. **Karte V1:** Online-OSM-Kacheln (einfach, braucht Netz) oder gleich Offline-Karte
