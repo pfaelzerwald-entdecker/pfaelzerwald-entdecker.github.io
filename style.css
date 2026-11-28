@@ -169,3 +169,17 @@ body {
 }
 
 [hidden] { display: none !important; }
+
+/* ---------- Einstellung Nebelbreite ---------- */
+.einstellung {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 4px;
+  font-size: 0.9rem;
+}
+
+.einstellung input {
+  width: 100%;
+  accent-color: var(--gruen);
+}

@@ -18,7 +18,20 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 L.control.scale({ imperial: false }).addTo(map);
 
-const fog = createFog(map, { radiusM: 75 });
+// Breite des aufgedeckten Streifens je Wegseite (Meter), im Browser gemerkt
+const RADIUS_KEY = 'pwe-radius';
+function radiusLaden() {
+  try {
+    const v = parseInt(localStorage.getItem(RADIUS_KEY), 10);
+    if (v >= 10 && v <= 100) return v;
+  } catch (e) { /* kein Speicher verfügbar */ }
+  return 30;
+}
+function radiusMerken(v) {
+  try { localStorage.setItem(RADIUS_KEY, String(v)); } catch (e) { /* egal */ }
+}
+
+const fog = createFog(map, { radiusM: radiusLaden() });
 
 // ---------- Elemente ----------
 const el = {
@@ -29,7 +42,18 @@ const el = {
   liste: document.getElementById('touren-liste'),
   leer: document.getElementById('touren-leer'),
   meldung: document.getElementById('meldung'),
+  radius: document.getElementById('radius'),
+  radiusWert: document.getElementById('radius-wert'),
 };
+
+el.radius.value = radiusLaden();
+el.radiusWert.textContent = el.radius.value + ' m';
+el.radius.addEventListener('input', () => {
+  const v = parseInt(el.radius.value, 10);
+  el.radiusWert.textContent = v + ' m';
+  fog.setRadius(v);
+  radiusMerken(v);
+});
 
 let touren = [];
 

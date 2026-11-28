@@ -2,7 +2,7 @@
 'use strict';
 
 const NEBEL_FARBE = 'rgba(38, 44, 40, 0.78)';
-const STRECKEN_FARBE = '#e8772e';
+const STRECKEN_FARBE = '#ff5a1f';
 const ERDUMFANG_M = 40075016.686;
 
 /**
@@ -11,7 +11,7 @@ const ERDUMFANG_M = 40075016.686;
  * @param {{radiusM?: number}} opts  radiusM = aufgedeckter Streifen je Seite in Metern
  */
 function createFog(map, opts = {}) {
-  const radiusM = opts.radiusM ?? 75;
+  let radiusM = opts.radiusM ?? 30;
   const strecken = []; // Liste von Arrays aus [lat, lon]
 
   const canvas = document.createElement('canvas');
@@ -63,11 +63,15 @@ function createFog(map, opts = {}) {
     ctx.lineWidth = Math.max(2, r * 2 * 0.8);
     for (const s of strecken) { pfad(s); ctx.stroke(); }
 
-    // 3. Strecken selbst als dünne Linie
+    // 3. Gelaufene Wege farbig markieren (heller Rand + kräftige Linie)
     ctx.globalCompositeOperation = 'source-over';
     ctx.shadowBlur = 0;
+    const breite = map.getZoom() >= 14 ? 4 : 3;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = breite + 3;
+    for (const s of strecken) { pfad(s); ctx.stroke(); }
     ctx.strokeStyle = STRECKEN_FARBE;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = breite;
     for (const s of strecken) { pfad(s); ctx.stroke(); }
   }
 
@@ -80,6 +84,7 @@ function createFog(map, opts = {}) {
 
   return {
     addStrecke(punkte) { strecken.push(punkte); zeichnen(); },
+    setRadius(m) { radiusM = m; zeichnen(); },
     setStrecken(liste) { strecken.length = 0; strecken.push(...liste); zeichnen(); },
     clear() { strecken.length = 0; zeichnen(); },
     redraw: zeichnen,

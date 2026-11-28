@@ -26,6 +26,10 @@
       <h2>Meine Touren</h2>
       <button id="panel-zu" class="knopf-klein" type="button" aria-label="Schließen">✕</button>
     </div>
+    <label class="einstellung">
+      <span>Aufgedeckt je Wegseite: <strong id="radius-wert">30 m</strong></span>
+      <input id="radius" type="range" min="10" max="100" step="5" value="30">
+    </label>
     <p id="touren-leer" class="leer">Noch keine Touren. Tippe auf „GPX importieren“.</p>
     <ul id="touren-liste"></ul>
   </section>
